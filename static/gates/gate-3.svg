@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img" aria-labelledby="title">
+  <title id="title">Unlabelled logic gate symbol</title>
+  <g fill="white" stroke="#172536" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 35H155A50 40 0 0 1 155 115H110Z"/>
+    <path d="M28 55H110M28 95H110M205 75H218" fill="none"/>
+    <circle cx="225" cy="75" r="7"/>
+    <path d="M232 75H330" fill="none"/>
+  </g>
+  <g fill="#172536" font-family="Arial,sans-serif" font-size="18">
+    <text x="12" y="61">A</text>
+    <text x="12" y="101">B</text>
+    <text x="335" y="81">Y</text>
+  </g>
+</svg>

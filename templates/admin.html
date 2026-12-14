@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row admin-heading">
+  <div><small>EVENT CONTROL ROOM</small><h2>Admin Dashboard</h2></div>
+  <div class="admin-header-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Black theme</button>
+    <span id="themeFeedback" role="status"></span>
+    <a href="/admin/logout">Logout</a>
+  </div>
+</div>
+<section class="panel">
+  <div class="row"><h3>Next-round selection — top four</h3><b id="qualifierCount" class="good">0 / 4 selected</b></div>
+  <p id="qualifierStatus">Ranked by completed files, correct answers in the current file, then elapsed time to the latest correct answer.</p>
+  <div class="tablewrap">
+    <table><thead><tr><th>Place</th><th>Team</th><th>Class</th><th>Files complete</th><th>Correct in current file</th><th>Time to latest correct answer</th></tr></thead>
+      <tbody id="qualifierRows"><tr id="noQualifiers"><td colspan="6">No team progress yet.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<section class="panel">
+  <div class="row"><h3>Live team progress &amp; leaderboard</h3><b class="good">● LIVE</b></div>
+  <div class="tablewrap">
+    <table><thead><tr><th>Rank</th><th>Team</th><th>Class</th><th>Progress</th><th>Status</th><th>Hidden-tab flags</th><th>Time left</th></tr></thead>
+      <tbody id="rows">{% for t in teams %}
+        <tr data-team-id="{{t.id}}">
+          <td>—</td><td>{{t.name}}</td><td>{{t.cls}}</td><td>{{t.progress}} / {{total}}</td><td>{{t.status}}</td>
+          <td>{% if t.red_flag_count %}<span class="redflag-status">RED FLAG ({{t.red_flag_count}})</span>{% else %}<span class="clear-status">CLEAR</span>{% endif %}</td>
+          <td>--:--</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <small>Completed teams are ranked by earliest finish. Other teams are ranked by progress.</small>
+  <p class="notice">A focus flag is recorded when the game tab stays hidden for at least one second. Normal question and file navigation will not flag. Browsers may also hide a tab when switching apps or minimizing, and cannot detect another physical screen.</p>
+</section>
+<section class="panel">
+  <h3>Team access codes</h3>
+  <p>Open this private admin-only page to view the six team codes. Share each code only with its assigned team.</p>
+  <a class="btn" href="/admin/codes">VIEW TEAM CODES</a>
+</section>
+<section class="panel">
+  <h3>Round timer</h3>
+  <form method="post" action="/admin/settings" class="inline">
+    <input type="number" name="minutes" min="1" max="240" value="{{duration//60}}" required>
+    <span>minutes</span><button class="btn">Save duration</button>
+  </form>
+</section>
+<section class="panel">
+  <h3>Question editor: 7 files × 4 questions</h3>
+  <p>All teams use the same questions in a different order. Team 2 receives the first question as its fourth question in every file. Replace prompts and answer keys here; after all four answers in a file are correct, that team gets a key to unlock the next file.</p>
+  <form method="post" action="/admin/challenges">
+    {% for file in files %}
+    <details class="file-editor">
+      <summary>FILE {{'%02d'|format(file.number)}} — {{file.filename}} ({{file.category}}; 4 questions)</summary>
+      {% for q in file.questions %}
+      <div class="editor">
+        <b>QUESTION {{q.question_num}}</b>
+        <label for="title{{q.id}}">Title</label>
+        <input id="title{{q.id}}" name="title{{q.id}}" value="{{q.title}}" required>
+        <label for="prompt{{q.id}}">Question / task</label>
+        <textarea id="prompt{{q.id}}" name="prompt{{q.id}}" rows="2" required>{{q.prompt}}</textarea>
+        <label for="answer{{q.id}}">Accepted answer</label>
+        <input id="answer{{q.id}}" name="answer{{q.id}}" placeholder="Leave blank to keep current answer">
+        <label for="cat{{q.id}}">Category</label>
+        <input id="cat{{q.id}}" name="cat{{q.id}}" value="{{q.category}}">
+      </div>
+      {% endfor %}
+    </details>
+    {% endfor %}
+    <button class="btn">SAVE ALL QUESTIONS</button>
+  </form>
+</section>
+<section class="panel">
+  <h3>Reset all teams</h3>
+  <p>Clears every team's progress and timer. Use only before a new session.</p>
+  <form method="post" action="/admin/reset" onsubmit="return confirm('Reset all six teams?')"><button class="btn red">RESET ROUND</button></form>
+</section>
+{% endblock %}
+{% block js %}
+<script>
+const themeToggle=document.getElementById('themeToggle');
+const themeFeedback=document.getElementById('themeFeedback');
+function updateThemeButton(theme){
+  themeToggle.textContent=theme==='dark'?'White theme':'Black theme';
+  themeToggle.setAttribute('aria-pressed',String(theme==='dark'));
+}
+updateThemeButton(document.documentElement.dataset.theme==='dark'?'dark':'light');
+document.addEventListener('odyssey-theme-change',event=>updateThemeButton(event.detail));
+themeToggle.addEventListener('click',async()=>{
+  const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  themeToggle.disabled=true;
+  themeFeedback.textContent='';
+  try{
+    const response=await fetch('/admin/theme',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({theme})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.message||'Theme update failed.');
+    document.documentElement.dataset.theme=result.theme;
+    updateThemeButton(result.theme);
+    document.dispatchEvent(new CustomEvent('odyssey-theme-change',{detail:result.theme}));
+  }catch(error){
+    console.error('Could not update the shared theme:',error);
+    themeFeedback.textContent='Theme update failed. Check the connection and try again.';
+  }finally{
+    themeToggle.disabled=false;
+  }
+});
+function fmt(seconds){return seconds==null?'--:--':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function fmtElapsed(seconds){
+  if(seconds==null)return '--:--';
+  const total=Math.floor(seconds),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),remainder=total%60;
+  return hours>0?hours+':'+String(minutes).padStart(2,'0')+':'+String(remainder).padStart(2,'0'):
+    String(minutes).padStart(2,'0')+':'+String(remainder).padStart(2,'0');
+}
+function updateCells(row,values,classes){
+  while(row.cells.length>values.length)row.deleteCell(-1);
+  values.forEach((value,index)=>{
+    const cell=row.cells[index]||row.insertCell();
+    const text=String(value);
+    if(cell.textContent!==text)cell.textContent=text;
+    if(classes&&classes[index]!==undefined&&cell.className!==classes[index])cell.className=classes[index];
+  });
+}
+function refreshQualifiers(teams){
+  const qualifiers=teams.filter(team=>team.qualifier_rank).sort((a,b)=>a.qualifier_rank-b.qualifier_rank);
+  const allFinished=teams.every(team=>team.completed||team.status==='TIME UP');
+  const countText=qualifiers.length+' / 4 selected';
+  const count=document.getElementById('qualifierCount');
+  if(count.textContent!==countText)count.textContent=countText;
+  const status=document.getElementById('qualifierStatus');
+  let statusText;
+  if(allFinished){
+    statusText=qualifiers.length===4?'Final selection: top four by files completed, current-file answers, and elapsed time.':
+      'Final results: only '+qualifiers.length+' team(s) recorded correct answers.';
+  }else if(qualifiers.length<4){
+    statusText='Waiting for '+(4-qualifiers.length)+' more team(s) to record a correct answer.';
+  }else{
+    statusText='Provisional: ranked by files completed, current-file correct answers, then time from round start to the latest correct answer. Updates live.';
+  }
+  if(status.textContent!==statusText)status.textContent=statusText;
+  const body=document.getElementById('qualifierRows');
+  const existing=new Map(Array.from(body.querySelectorAll('tr[data-team-id]'),
+    row=>[Number(row.dataset.teamId),row]));
+  if(!qualifiers.length){
+    existing.forEach(row=>row.remove());
+    if(!body.querySelector('#noQualifiers')){
+      const row=document.createElement('tr'),cell=document.createElement('td');
+      row.id='noQualifiers';cell.colSpan=6;cell.textContent='No team progress yet.';
+      row.appendChild(cell);body.appendChild(row);
+    }
+    return;
+  }
+  const placeholder=body.querySelector('#noQualifiers');
+  if(placeholder)placeholder.remove();
+  const orderedRows=[];
+  qualifiers.forEach(team=>{
+    let row=existing.get(team.team_id);
+    if(!row){row=document.createElement('tr');row.dataset.teamId=team.team_id;}
+    updateCells(row,[team.qualifier_rank,team.name,team.cls,team.completed_files+' / {{file_count}}',
+      team.completed_files==={{file_count}}?'—':team.current_file_progress+' / 4',
+      fmtElapsed(team.elapsed_seconds)]);
+    orderedRows.push(row);
+  });
+  orderedRows.forEach((row,index)=>{
+    const current=body.children[index];
+    if(current!==row)body.insertBefore(row,current||null);
+  });
+  Array.from(body.querySelectorAll('tr[data-team-id]')).forEach(row=>{
+    if(!orderedRows.includes(row))row.remove();
+  });
+}
+async function refresh(){
+  try{
+    const response=await fetch('/api/live');
+    if(response.redirected){
+      location.assign(response.url);
+      return;
+    }
+    if(!response.ok)throw new Error('Live team status request failed.');
+    const teams=await response.json();
+    refreshQualifiers(teams);
+    const body=document.getElementById('rows');
+    const existing=new Map(Array.from(body.querySelectorAll('tr[data-team-id]'),
+      row=>[Number(row.dataset.teamId),row]));
+    const orderedRows=[];
+    teams.forEach((team,index)=>{
+      let row=existing.get(team.team_id);
+      if(!row){row=document.createElement('tr');row.dataset.teamId=team.team_id;}
+      const flagClass=team.red_flag_count?'redflag-status':'clear-status';
+      updateCells(row,[team.completed?index+1:'—',team.name,team.cls,
+        team.progress+' / {{total}}',team.status,
+        team.red_flag_count?'RED FLAG ('+team.red_flag_count+')':'CLEAR',fmt(team.left)],
+        [undefined,undefined,undefined,undefined,undefined,flagClass]);
+      orderedRows.push(row);
+    });
+    orderedRows.forEach((row,index)=>{
+      const current=body.children[index];
+      if(current!==row)body.insertBefore(row,current||null);
+    });
+  }catch(error){
+    console.error('Could not refresh live team status:',error);
+    const status=document.getElementById('qualifierStatus');
+    if(status)status.textContent='Live results temporarily unavailable. Check the connection.';
+  }
+}
+refresh();
+setInterval(()=>{if(!document.hidden)refresh();},5000);
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+CODE ODYSSEY - ROUND 2: DIRECTORY DECODER
+QUESTION BANK - QUESTIONS AND ANSWERS
+7 FILES | 28 QUESTIONS
+
+FILE 1 - Computer_Fundamentals.txt
+
+Q1. Which device is commonly used to move the pointer and click items on a computer screen?
+Answer: Mouse
+
+Q2. Which type of computer memory loses its data when the power is turned off?
+Answer: RAM
+
+Q3. Which part of the CPU performs arithmetic and logical operations?
+Answer: ALU
+
+Q4. What does USB stand for?
+Answer: Universal Serial Bus
+
+FILE 2 - Logic_Gates.txt
+
+Q1. Study the logic-gate diagram and name the gate shown.
+Diagram: static/gates/gate-1.svg
+Answer: AND
+
+Q2. Study the logic-gate diagram and name the gate shown.
+Diagram: static/gates/gate-2.svg
+Answer: XOR
+
+Q3. Study the logic-gate diagram and name the gate shown.
+Diagram: static/gates/gate-3.svg
+Answer: NAND
+
+Q4. Study the logic-gate diagram and name the gate shown.
+Diagram: static/gates/gate-4.svg
+Answer: XNOR
+
+FILE 3 - Binary_Number_System.txt
+
+Q1. Convert binary 101101 to decimal.
+Answer: 45
+
+Q2. Convert decimal 25 to binary.
+Answer: 11001
+
+Q3. Write decimal 77 as an 8-bit binary number.
+Answer: 01001101
+
+Q4. Convert unsigned binary 11110000 to decimal.
+Answer: 240
+
+FILE 4 - Python_Programming.txt
+
+Q1. Find the output of this Python code: a = 17; b = 5; print(a // b + a % b)
+Answer: 5
+
+Q2. Find the output of this Python code: nums = [3, 5, 7]; nums[1] = nums[0] + nums[2]; print(nums[1])
+Answer: 10
+
+Q3. Find the output of this Python code: print(sum(n * 2 for n in range(1, 5)))
+Answer: 20
+
+Q4. Find the output of this Python code: word = "CODE"; print(word[1:] + word[:1])
+Answer: ODEC
+
+FILE 5 - C_Programming.txt
+
+Q1. Find the output of this C code (assume stdio.h is included): int main(void) { int a = 17, b = 5; printf("%d", a / b + a % b); return 0; }
+Answer: 5
+
+Q2. Find the output of this C code (assume stdio.h is included): int main(void) { int sum = 0; for (int i = 1; i <= 4; i++) sum += i * 2; printf("%d", sum); return 0; }
+Answer: 20
+
+Q3. Find the output of this C code (assume stdio.h is included): int main(void) { int a = 6, b = 9, temp = a; a = b; b = temp; printf("%d %d", a, b); return 0; }
+Answer: 9 6
+
+Q4. Find the output of this C code (assume stdio.h is included): int main(void) { int n[] = {2, 4, 6, 8}; printf("%d", n[1] + n[3] / 2); return 0; }
+Answer: 8
+
+FILE 6 - Coding_Decoding_Number_Prediction.txt
+
+Q1. If each letter moves 1 place forward, how is BOOK written?
+Answer: CPPL
+
+Q2. If A = 1, B = 2, C = 3 and so on, and BAD = 7, what is FACE?
+Answer: 15
+
+Q3. Find the next number: 5, 10, 17, 26, 37, ?
+Answer: 50
+
+Q4. Find the next number: 3, 7, 15, 31, 63, ?
+Answer: 127
+
+FILE 7 - Final_Puzzle_Challenge.txt
+
+Q1. A bus starts with 20 passengers. At the first stop, 8 get off and 5 get on. At the second, 6 get off and 10 get on. At the third, 9 get off and 3 get on. How many passengers are on the bus now?
+Answer: 15
+
+Q2. Meena has Rs. 500. She buys 3 notebooks costing Rs. 40 each, 2 pens costing Rs. 15 each and one school bag costing Rs. 250. How much money does she have left?
+Answer: Rs. 100
+
+Q3. River crossing puzzle: Get the farmer, fox, goat, and cabbage across the river. The boat carries the farmer and at most one item. Do not leave the fox alone with the goat or the goat alone with the cabbage. Select an item or cross alone, then press Cross River. Move everyone safely to the right bank.
+Rules:
+- The farmer must be in the boat for every crossing.
+- The boat can carry the farmer and no more than one item at a time.
+- The fox cannot be left alone with the goat.
+- The goat cannot be left alone with the cabbage.
+Answer: SOLVED (after everyone reaches the right bank safely)
+
+Q4. Treasure hunt: Find the hidden treasure on the 4-by-4 map. You get two wrong picks. Each miss gives a compass direction pointing toward the treasure. If both picks are wrong, reset for a new map.
+Rules:
+- Click one map square per dig.
+- After a miss, follow the compass direction to narrow down the treasure's location. You may miss twice.
+- If both picks are wrong, reset the game to get a new map.
+Answer: FOUND (after finding the treasure)

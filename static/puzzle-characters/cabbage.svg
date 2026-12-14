@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112">
+  <defs>
+    <linearGradient id="leaf" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#d7f58a"/>
+      <stop offset=".52" stop-color="#83c957"/>
+      <stop offset="1" stop-color="#3c8b45"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#efffb0"/>
+      <stop offset="1" stop-color="#9bd763"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="103" rx="27" ry="5" fill="#26354a" opacity=".18"/>
+  <path d="M25 72q-12-14-3-26 1-17 18-20 11-15 27-4 19 2 17 21 11 13-2 26-4 20-30 20-25 1-27-17Z" fill="url(#leaf)" stroke="#428943" stroke-width="2"/>
+  <path d="M30 54q-10-12-2-21 8 0 14 12m26-11q11-6 16 4l-10 14M25 67q-5 13 8 20m37-1q16-4 15-18" fill="none" stroke="#e5ffad" stroke-linecap="round" stroke-width="5"/>
+  <path d="M34 43q3-17 17-16 13-1 15 16 10 8 3 24-5 12-19 12-16 0-21-14-3-13 5-22Z" fill="url(#leafLight)" stroke="#67aa4b" stroke-width="2"/>
+  <path d="M35 49q4-5 9 0m9 0q5-5 9 0" fill="none" stroke="#315b35" stroke-linecap="round" stroke-width="2"/>
+  <ellipse cx="40" cy="53" rx="3" ry="4" fill="#26392b"/>
+  <ellipse cx="57" cy="53" rx="3" ry="4" fill="#26392b"/>
+  <circle cx="41" cy="52" r="1" fill="#fff"/>
+  <circle cx="58" cy="52" r="1" fill="#fff"/>
+  <ellipse cx="34" cy="61" rx="5" ry="3" fill="#f38a8a" opacity=".48"/>
+  <ellipse cx="64" cy="61" rx="5" ry="3" fill="#f38a8a" opacity=".48"/>
+  <path d="M45 63q4 5 8 0" fill="none" stroke="#4b7440" stroke-linecap="round" stroke-width="2"/>
+  <path d="M39 78 35 91m22-13 5 13" stroke="#438e43" stroke-linecap="round" stroke-width="7"/>
+  <path d="M33 91q-7 4 0 7h8m18-7q7 4 0 7h-8" fill="none" stroke="#377c3c" stroke-linecap="round" stroke-width="4"/>
+  <path d="M38 40q8-11 17-7" fill="none" stroke="#f4ffd1" stroke-linecap="round" stroke-width="3" opacity=".9"/>
+</svg>

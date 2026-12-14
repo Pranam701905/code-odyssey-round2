@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112">
+  <defs>
+    <linearGradient id="wool" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#fff9e9"/>
+      <stop offset=".58" stop-color="#e4d7bd"/>
+      <stop offset="1" stop-color="#b9a78b"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#a87532"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="104" rx="27" ry="5" fill="#26354a" opacity=".18"/>
+  <path d="M31 74q17-13 34 0l4 23H28Z" fill="url(#wool)" stroke="#9f9077" stroke-width="2"/>
+  <path d="m36 91-2 9m25-9 3 9" stroke="#77634c" stroke-linecap="round" stroke-width="7"/>
+  <path d="M30 43 15 34q-5-3-5 2l6 16 17 4m34-13 15-9q5-3 5 2l-6 16-17 4" fill="url(#wool)" stroke="#aa9b81" stroke-linejoin="round" stroke-width="2"/>
+  <path d="M33 31q-5-13 2-19 7-5 9 12m10 0q2-17 10-12 7 6 1 20" fill="none" stroke="url(#horn)" stroke-linecap="round" stroke-width="7"/>
+  <path d="M25 42q0-22 23-22t23 22q0 25-23 33-23-8-23-33Z" fill="url(#wool)" stroke="#a99a80" stroke-width="2"/>
+  <path d="M36 56q2-11 12-11t12 11q-3 13-12 15-9-2-12-15Z" fill="#f4d6be"/>
+  <ellipse cx="38" cy="45" rx="3.5" ry="5" fill="#3c3028"/>
+  <ellipse cx="58" cy="45" rx="3.5" ry="5" fill="#3c3028"/>
+  <circle cx="39" cy="43" r="1.2" fill="#fff"/>
+  <circle cx="59" cy="43" r="1.2" fill="#fff"/>
+  <ellipse cx="31" cy="55" rx="5" ry="3" fill="#f29a91" opacity=".5"/>
+  <ellipse cx="65" cy="55" rx="5" ry="3" fill="#f29a91" opacity=".5"/>
+  <ellipse cx="48" cy="56" rx="5" ry="3.5" fill="#b87978"/>
+  <path d="M45 62q3 3 6 0m-3 11 4 8 4-7Z" fill="#d2bda0" stroke="#a9957b" stroke-linejoin="round" stroke-width="1"/>
+  <path d="M29 34q5-17 19-17t20 17q-7-9-14-6l-7 3-8-3q-6-3-10 6Z" fill="#fffaf0"/>
+</svg>

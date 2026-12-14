@@ -1,0 +1,19 @@
+<!doctype html><html data-theme="{{theme}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODE ODYSSEY</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='theme.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='puzzle-games.css')}}"></head><body><header><a href="/">CODE <b>ODYSSEY</b></a><span>THINK • DECODE • UNLOCK</span></header><main>{% with ms=get_flashed_messages() %}{% for m in ms %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}{% block body %}{% endblock %}</main><footer>CODE ODYSSEY • ROUND 2 – DIRECTORY DECODER</footer><script>
+async function syncSharedTheme(){
+  try{
+    const response=await fetch('/api/theme',{cache:'no-store'});
+    if(!response.ok)throw new Error('Shared theme request failed.');
+    const result=await response.json();
+    if(result.theme!=='light'&&result.theme!=='dark')throw new Error('Server returned an invalid theme.');
+    if(document.documentElement.dataset.theme!==result.theme){
+      document.documentElement.dataset.theme=result.theme;
+      document.dispatchEvent(new CustomEvent('odyssey-theme-change',{detail:result.theme}));
+    }
+  }catch(error){
+    console.error('Could not sync the shared theme:',error);
+  }
+}
+syncSharedTheme();
+setInterval(()=>{if(!document.hidden)syncSharedTheme();},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSharedTheme();});
+</script>{% block js %}{% endblock %}</body></html>

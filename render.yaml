@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: code-odyssey-directory-decoder
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_PATH
+        value: /var/data/odyssey.db
+    disk:
+      name: odyssey-data
+      mountPath: /var/data
+      sizeGB: 1

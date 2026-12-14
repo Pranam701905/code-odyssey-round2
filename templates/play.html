@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row" id="playState" data-left="{{left if left is not none else ''}}"
+     data-monitor-focus="{{'true' if monitor_focus else 'false'}}"
+     data-round-active="{{'true' if s=='IN PROGRESS' else 'false'}}">
+  <div><small>{{t.cls}}</small><h2>{{t.name}}</h2></div>
+  <a href="/team/logout">Logout</a>
+</div>
+<section class="timer">
+  <div><small>TIME REMAINING</small><b id="clock">--:--</b></div>
+  <div><small>QUESTIONS COMPLETED</small><b>{{progress}} / {{total}}</b></div>
+</section>
+<progress class="round-progress" max="{{total}}" value="{{progress}}"></progress>
+{% if s=="NOT STARTED" %}
+<section class="panel">
+  <small>READY, TEAM?</small>
+  <h2>Your timer begins when you press Start.</h2>
+  <p>Your team gets the same 4 questions in a team-specific order. Complete all 7 files and enter the key shown after each file to unlock the next one.</p>
+  <button class="btn" id="start">START ROUND</button>
+</section>
+{% elif t.completed %}
+<section class="panel">
+  <h2>Final directory unlocked!</h2>
+  <p>All 7 files and their {{total}} questions are complete. Please wait for the organizer.</p>
+</section>
+{% elif s=="TIME UP" %}
+<section class="panel">
+  <h2>Time is up</h2>
+  <p>Your session has ended. Inform the administrator.</p>
+</section>
+{% elif pending_key %}
+<section class="panel">
+  <small>FILE {{'%02d'|format(file_num)}} COMPLETE</small>
+  <h2>All 4 questions are correct.</h2>
+  <p>Use this key to unlock File {{'%02d'|format(file_num+1)}}:</p>
+  <p class="unlock-key"><code>{{pending_key}}</code></p>
+  <form id="unlockForm">
+    <label for="fileKey">Enter the key to open the next file</label>
+    <input id="fileKey" autocomplete="off" required>
+    <button class="btn">UNLOCK NEXT FILE</button>
+  </form>
+  <p id="unlockFeedback" aria-live="polite"></p>
+</section>
+{% else %}
+<section class="panel">
+  <small>FILE {{'%02d'|format(q.file_num)}} OF {{file_count}} — {{q.category}} / QUESTION {{question_position}} OF 4</small>
+  <h2>{{q.title}}</h2>
+  <p class="question">{{q.prompt}}</p>
+  {% if gate_diagram %}
+  <img class="logic-gate-diagram" src="{{url_for('static', filename='gates/' ~ gate_diagram)}}"
+       alt="Unlabelled logic gate diagram">
+  {% endif %}
+  {% if q.file_num == 7 and q.question_num == 3 %}
+  <div id="riverPuzzle">
+    <div class="river-banks">
+      <section class="river-bank">
+        <h3>Left bank</h3>
+        <ul id="leftBankItems"></ul>
+      </section>
+      <section class="river-bank">
+        <h3>Right bank</h3>
+        <ul id="rightBankItems"></ul>
+      </section>
+    </div>
+    <p id="boatPosition" class="river-boat" aria-live="polite">Boat and farmer: Left bank</p>
+    <label for="riverCargo">Choose one item to take, or cross alone</label>
+    <select id="riverCargo">
+      <option value="">Cross alone</option>
+      <option value="wolf">Fox</option>
+      <option value="goat">Goat</option>
+      <option value="cabbage">Cabbage</option>
+    </select>
+    <button id="crossRiver" class="btn" type="button">CROSS RIVER</button>
+    <p id="riverMoves" class="muted">Crossings: 0</p>
+    <p id="riverPuzzleStatus" aria-live="polite">Get everyone across safely.</p>
+    <button id="resetRiverPuzzle" class="btn alt" type="button">RESET GAME</button>
+  </div>
+  {% elif q.file_num == 7 and q.question_num == 4 %}
+  <div id="treasureGame">
+    <p class="treasure-rules">Find the treasure with no more than two wrong picks. Each miss gives a compass direction. After the second miss, reset the game for a new map.</p>
+    <div class="treasure-characters">
+      <div class="treasure-doll" role="img" aria-label="Small treasure hunter doll">
+        <span class="treasure-doll-hat"></span>
+        <span class="treasure-doll-head"><i></i><i></i><b></b></span>
+        <span class="treasure-doll-body"></span>
+        <span class="treasure-doll-pack"></span>
+      </div>
+      <div id="treasureChest" class="treasure-chest" aria-hidden="true"></div>
+    </div>
+    <div id="treasureMap" class="treasure-map" role="group" aria-label="4 by 4 treasure map"></div>
+    <p id="treasureDigs" class="muted">Wrong picks left: 2</p>
+    <p id="treasureStatus" aria-live="polite">Pick a square to begin your search.</p>
+    <button id="resetTreasure" class="btn alt" type="button">RESET GAME</button>
+  </div>
+  {% endif %}
+  <p class="muted">Overall question {{q.id}} of {{total}}</p>
+  <form id="answerForm">
+    {% if q.file_num == 7 and q.question_num in (3,4) %}
+    <input id="answer" type="hidden">
+    <button id="submitPuzzle" class="btn" disabled>SUBMIT ANSWER</button>
+    {% else %}
+    <label>Your answer</label>
+    <input id="answer" autocomplete="off" required>
+    <button class="btn">SUBMIT ANSWER</button>
+    {% endif %}
+  </form>
+  <p id="feedback" aria-live="polite"></p>
+</section>
+{% endif %}
+{% endblock %}
+{% block js %}
+<script>
+let left={{left if left is not none else 'null'}};
+let monitorFocus={{'true' if monitor_focus else 'false'}};
+let roundActive={{'true' if s=='IN PROGRESS' else 'false'}};
+function tick(){
+  const clock=document.getElementById('clock');
+  if(!clock)return;
+  clock.textContent=left===null?'--:--':String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(left===0&&roundActive){
+    roundActive=false;
+    loadPlayContent().catch(error=>console.error('Could not load the timed-out screen:',error));
+  }
+  if(left!==null&&left>0)left--;
+}
+tick();
+setInterval(tick,1000);
+async function loadPlayContent(){
+  const response=await fetch('/play',{cache:'no-store'});
+  if(response.redirected){
+    location.assign(response.url);
+    return;
+  }
+  if(!response.ok)throw new Error('Could not load the next screen.');
+  const nextPage=new DOMParser().parseFromString(await response.text(),'text/html');
+  const nextMain=nextPage.querySelector('main');
+  const currentMain=document.querySelector('main');
+  if(!nextMain||!currentMain)throw new Error('The next screen is missing its main content.');
+  const state=nextMain.querySelector('#playState');
+  if(!state)throw new Error('The next screen is missing its game state.');
+  left=state.dataset.left===''?null:Number(state.dataset.left);
+  monitorFocus=state.dataset.monitorFocus==='true';
+  roundActive=state.dataset.roundActive==='true';
+  currentMain.innerHTML=nextMain.innerHTML;
+  bindPlayControls();
+  if(monitorFocus&&document.visibilityState==='hidden')scheduleHiddenFlag();
+  else if(!monitorFocus)cancelHiddenFlag();
+}
+function bindPlayControls(){
+  const startButton=document.getElementById('start');
+  if(startButton)startButton.onclick=async()=>{
+    startButton.disabled=true;
+    const response=await fetch('/api/start',{method:'POST'});
+    if(response.ok){
+      try{
+        await loadPlayContent();
+      }catch(error){
+        console.error('Could not load the started round:',error);
+        startButton.disabled=false;
+      }
+    }else startButton.disabled=false;
+  };
+  const form=document.getElementById('answerForm');
+  if(form)form.onsubmit=async event=>{
+    event.preventDefault();
+    const button=form.querySelector('button');
+    button.disabled=true;
+    const response=await fetch('/api/answer',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({answer:document.getElementById('answer').value})
+    });
+    const result=await response.json();
+    const feedback=document.getElementById('feedback');
+    feedback.textContent=result.message;
+    feedback.className=result.correct?'good':'bad';
+    if(result.correct){
+      try{
+        await loadPlayContent();
+      }catch(error){
+        console.error('Could not load the next question:',error);
+        feedback.textContent='Answer saved, but the next screen could not load. Refresh to continue.';
+        feedback.className='bad';
+      }
+    }else button.disabled=false;
+  };
+  const unlockForm=document.getElementById('unlockForm');
+  if(unlockForm)unlockForm.onsubmit=async event=>{
+    event.preventDefault();
+    const button=unlockForm.querySelector('button');
+    button.disabled=true;
+    const response=await fetch('/api/unlock',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key:document.getElementById('fileKey').value})
+    });
+    const result=await response.json();
+    const feedback=document.getElementById('unlockFeedback');
+    feedback.textContent=result.message;
+    feedback.className=result.ok?'good':'bad';
+    if(result.ok){
+      try{
+        await loadPlayContent();
+      }catch(error){
+        console.error('Could not load the next file:',error);
+        feedback.textContent='File unlocked, but the next screen could not load. Refresh to continue.';
+        feedback.className='bad';
+      }
+    }else button.disabled=false;
+  };
+  bindRiverPuzzle();
+  bindTreasureGame();
+}
+function bindRiverPuzzle(){
+  const puzzle=document.getElementById('riverPuzzle');
+  if(!puzzle)return;
+  const leftBank=document.getElementById('leftBankItems');
+  const rightBank=document.getElementById('rightBankItems');
+  const boatPosition=document.getElementById('boatPosition');
+  const cargo=document.getElementById('riverCargo');
+  const crossButton=document.getElementById('crossRiver');
+  const resetButton=document.getElementById('resetRiverPuzzle');
+  const movesLabel=document.getElementById('riverMoves');
+  const status=document.getElementById('riverPuzzleStatus');
+  const answer=document.getElementById('answer');
+  const submit=document.getElementById('submitPuzzle');
+  const itemNames={wolf:'Fox',goat:'Goat',cabbage:'Cabbage'};
+  const dollImages={
+    farmer:"{{ url_for('static',filename='puzzle-characters/farmer.svg') }}",
+    wolf:"{{ url_for('static',filename='puzzle-characters/fox.svg') }}",
+    goat:"{{ url_for('static',filename='puzzle-characters/goat.svg') }}",
+    cabbage:"{{ url_for('static',filename='puzzle-characters/cabbage.svg') }}"
+  };
+  const bankNames=['Left bank','Right bank'];
+  let sides={farmer:0,wolf:0,goat:0,cabbage:0};
+  let crossings=0;
+  let finished=false;
+  function unsafeMove(nextSides){
+    if(nextSides.wolf===nextSides.goat&&nextSides.farmer!==nextSides.wolf)
+      return 'That would leave the fox alone with the goat. Try a different crossing.';
+    if(nextSides.goat===nextSides.cabbage&&nextSides.farmer!==nextSides.goat)
+      return 'That would leave the goat alone with the cabbage. Try a different crossing.';
+    return '';
+  }
+  function renderBanks(arrivingItems=[]){
+    [leftBank,rightBank].forEach((bank,side)=>{
+      bank.replaceChildren();
+      ['farmer','wolf','goat','cabbage'].forEach(item=>{
+        if(sides[item]!==side)return;
+        const entry=document.createElement('li');
+        if(arrivingItems.includes(item))entry.classList.add('river-arrival');
+        const doll=document.createElement('img');
+        doll.className='river-doll river-doll-'+item;
+        doll.src=dollImages[item];
+        doll.alt='';
+        doll.setAttribute('aria-hidden','true');
+        entry.appendChild(doll);
+        entry.appendChild(document.createTextNode(item==='farmer'?'Farmer':itemNames[item]));
+        bank.appendChild(entry);
+      });
+    });
+    boatPosition.textContent='Boat and farmer: '+bankNames[sides.farmer];
+    boatPosition.dataset.side=String(sides.farmer);
+    movesLabel.textContent='Crossings: '+crossings;
+    crossButton.disabled=finished;
+    cargo.disabled=finished;
+    resetButton.disabled=finished;
+    if(arrivingItems.length){
+      boatPosition.classList.remove('river-crossing');
+      void boatPosition.offsetWidth;
+      boatPosition.classList.add('river-crossing');
+    }
+  }
+  crossButton.onclick=()=>{
+    const item=cargo.value;
+    if(item&&sides[item]!==sides.farmer){
+      status.textContent='Choose an item on the same bank as the farmer.';
+      return;
+    }
+    const nextSide=1-sides.farmer;
+    const nextSides={...sides,farmer:nextSide};
+    if(item)nextSides[item]=nextSide;
+    const problem=unsafeMove(nextSides);
+    if(problem){
+      status.textContent=problem;
+      return;
+    }
+    sides=nextSides;
+    crossings++;
+    cargo.value='';
+    if(sides.wolf===1&&sides.goat===1&&sides.cabbage===1&&sides.farmer===1){
+      finished=true;
+      answer.value='SOLVED';
+      submit.disabled=false;
+      status.textContent='Puzzle solved! Submit your answer to continue.';
+    }else{
+      status.textContent='Safe crossing. Plan the next trip.';
+    }
+    renderBanks(item?['farmer',item]:['farmer']);
+  };
+  resetButton.onclick=()=>{
+    sides={farmer:0,wolf:0,goat:0,cabbage:0};
+    crossings=0;
+    finished=false;
+    answer.value='';
+    submit.disabled=true;
+    cargo.value='';
+    status.textContent='Puzzle reset. Get everyone across safely.';
+    renderBanks();
+  };
+  renderBanks();
+}
+function bindTreasureGame(){
+  const game=document.getElementById('treasureGame');
+  if(!game)return;
+  const map=document.getElementById('treasureMap');
+  const wrongPicksLabel=document.getElementById('treasureDigs');
+  const status=document.getElementById('treasureStatus');
+  const resetButton=document.getElementById('resetTreasure');
+  const chest=document.getElementById('treasureChest');
+  const answer=document.getElementById('answer');
+  const submit=document.getElementById('submitPuzzle');
+  const mapSize=4;
+  const maxWrongPicks=2;
+  let treasure=Math.floor(Math.random()*mapSize*mapSize);
+  let wrongPicksLeft=maxWrongPicks;
+  let found=false;
+  let cells=[];
+  function directionFrom(index){
+    const row=Math.floor(index/mapSize);
+    const column=index%mapSize;
+    const targetRow=Math.floor(treasure/mapSize);
+    const targetColumn=treasure%mapSize;
+    const rowDifference=targetRow-row;
+    const columnDifference=targetColumn-column;
+    if(rowDifference!==0&&Math.abs(rowDifference)>=Math.abs(columnDifference))
+      return rowDifference<0?'north':'south';
+    return columnDifference<0?'west':'east';
+  }
+  function dig(index){
+    if(found||wrongPicksLeft===0||cells[index].disabled)return;
+    const cell=cells[index];
+    cell.disabled=true;
+    if(index===treasure){
+      found=true;
+      cell.textContent='TREASURE';
+      cell.setAttribute('aria-label','Treasure found');
+      cell.classList.add('treasure-found');
+      chest.classList.add('treasure-chest-found');
+      cells.forEach(other=>{other.disabled=true;});
+      answer.value='FOUND';
+      submit.disabled=false;
+      status.textContent='Treasure found! Submit your answer to continue.';
+    }else{
+      wrongPicksLeft--;
+      const row=String.fromCharCode(65+Math.floor(index/mapSize));
+      const column=index%mapSize+1;
+      cell.textContent='EMPTY';
+      cell.setAttribute('aria-label',`Empty at ${row}${column}`);
+      cell.classList.add('treasure-dug');
+      if(wrongPicksLeft===0){
+        cells.forEach(other=>{other.disabled=true;});
+        status.textContent='Both wrong picks are used. Press RESET GAME to try a new map.';
+      }else{
+        status.textContent=`No treasure at ${row}${column}. Head ${directionFrom(index)}. One wrong pick remains.`;
+      }
+    }
+    wrongPicksLabel.textContent=`Wrong picks left: ${wrongPicksLeft}`;
+  }
+  function createMap(){
+    cells=[];
+    map.replaceChildren();
+    for(let index=0;index<mapSize*mapSize;index++){
+      const row=String.fromCharCode(65+Math.floor(index/mapSize));
+      const column=index%mapSize+1;
+      const cell=document.createElement('button');
+      cell.type='button';
+      cell.className='treasure-cell';
+      cell.textContent=`${row}${column}`;
+      cell.setAttribute('aria-label',`Dig at ${row}${column}`);
+      cell.onclick=()=>dig(index);
+      cells.push(cell);
+      map.appendChild(cell);
+    }
+  }
+  resetButton.onclick=()=>{
+    treasure=Math.floor(Math.random()*mapSize*mapSize);
+    wrongPicksLeft=maxWrongPicks;
+    found=false;
+    answer.value='';
+    submit.disabled=true;
+    chest.classList.remove('treasure-chest-found');
+    wrongPicksLabel.textContent=`Wrong picks left: ${wrongPicksLeft}`;
+    status.textContent='Game reset. Pick a square on the new map.';
+    createMap();
+  };
+  createMap();
+}
+bindPlayControls();
+let focusLossReported=false;
+let hiddenFlagTimer=null;
+function reportFocusLoss(){
+  if(!monitorFocus||focusLossReported)return;
+  focusLossReported=true;
+  fetch('/api/focus-loss',{method:'POST',keepalive:true})
+    .then(response=>{if(!response.ok)console.error('Could not record the focus flag.');})
+    .catch(error=>console.error('Could not record the focus flag:',error));
+}
+function cancelHiddenFlag(){
+  if(hiddenFlagTimer!==null){
+    clearTimeout(hiddenFlagTimer);
+    hiddenFlagTimer=null;
+  }
+}
+function scheduleHiddenFlag(){
+  if(!monitorFocus||focusLossReported||hiddenFlagTimer!==null)return;
+  hiddenFlagTimer=setTimeout(()=>{
+    hiddenFlagTimer=null;
+    if(document.visibilityState==='hidden')reportFocusLoss();
+  },1000);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden')scheduleHiddenFlag();
+  else{
+    cancelHiddenFlag();
+    focusLossReported=false;
+  }
+});
+window.addEventListener('pagehide',cancelHiddenFlag);
+if(monitorFocus&&document.visibilityState==='hidden')scheduleHiddenFlag();
+</script>
+{% endblock %}

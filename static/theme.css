@@ -1,0 +1,217 @@
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: #0b1118;
+  color: #e6edf3;
+}
+
+html[data-theme="dark"] header {
+  background: #111a26;
+  border-bottom: 1px solid #263447;
+}
+
+html[data-theme="dark"] header span,
+html[data-theme="dark"] footer {
+  color: #9aaabd;
+}
+
+html[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #101827, #173b58 55%, #25204a);
+}
+
+html[data-theme="dark"] .hero p {
+  color: #d3deeb;
+}
+
+html[data-theme="dark"] .cards div,
+html[data-theme="dark"] .panel {
+  background: #141d29;
+  border-color: #29384a;
+  color: #e6edf3;
+  box-shadow: 0 8px 26px #00000030;
+}
+
+html[data-theme="dark"] .cards small,
+html[data-theme="dark"] .panel p,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .notice {
+  color: #a9b8c9;
+}
+
+html[data-theme="dark"] .panel>small,
+html[data-theme="dark"] .row small {
+  color: #71c9ef;
+}
+
+html[data-theme="dark"] label {
+  color: #dce5ef;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #0c131d;
+  border-color: #34465c;
+  color: #edf3fa;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8293a8;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  border-color: #68c7ee;
+  outline: 2px solid #68c7ee40;
+}
+
+html[data-theme="dark"] .flash {
+  background: #1b2c3b;
+  color: #dcecf8;
+}
+
+html[data-theme="dark"] .row a {
+  color: #79d3f5;
+}
+
+html[data-theme="dark"] .timer {
+  background: #080e16;
+  border: 1px solid #27364a;
+}
+
+html[data-theme="dark"] .timer small {
+  color: #a9bfd2;
+}
+
+html[data-theme="dark"] .question {
+  background: #101c29;
+  border-left-color: #68c7ee;
+  color: #edf3fa;
+}
+
+html[data-theme="dark"] .river-bank {
+  background: #101c29;
+  border-color: #34465c;
+  color: #e6edf3;
+}
+
+html[data-theme="dark"] .river-bank h3 {
+  color: #79d3f5;
+}
+
+html[data-theme="dark"] .river-bank li,
+html[data-theme="dark"] .river-boat {
+  background: #1b2c3b;
+  border-color: #34465c;
+  color: #e6edf3;
+}
+
+html[data-theme="dark"] .treasure-cell {
+  background: #3a3023;
+  border-color: #9b7c4c;
+  color: #f2e7d2;
+}
+
+html[data-theme="dark"] .treasure-dug {
+  background: #273443;
+  border-color: #526579;
+  color: #c4d2e0;
+}
+
+html[data-theme="dark"] .treasure-found {
+  background: #614c22;
+  border-color: #e0ad39;
+  color: #fff1c8;
+}
+
+html[data-theme="dark"] .treasure-rules {
+  background: #101c29;
+  color: #dce5ef;
+}
+
+html[data-theme="dark"] .editor,
+html[data-theme="dark"] .file-editor {
+  background: #101823;
+  border-color: #2b3a4d;
+}
+
+html[data-theme="dark"] .editor b,
+html[data-theme="dark"] .file-editor>summary {
+  color: #79d3f5;
+}
+
+html[data-theme="dark"] .unlock-key code {
+  background: #18374a;
+  color: #dff6ff;
+}
+
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+  border-bottom-color: #283647;
+}
+
+html[data-theme="dark"] th {
+  color: #a9b8c9;
+}
+
+html[data-theme="dark"] .redflag-status {
+  color: #ff8585;
+}
+
+html[data-theme="dark"] .clear-status {
+  color: #67d6a0;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.theme-toggle {
+  border: 1px solid #cbd7e2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #172536;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: #28415c;
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #62c5eb;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  background: #e2edf7;
+  border-color: #92a7bc;
+  color: #132337;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  background: #c6deef;
+}
+
+@media (max-width: 600px) {
+  .admin-heading {
+    align-items: flex-start;
+  }
+
+  .admin-header-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+}
